@@ -1,0 +1,37 @@
+/* Cinnamon keeps old copies of the styles when an applet is reloaded: after editing CSS either
+   restart Cinnamon or change the class prefix (sp4- -> sp5-) here and in applet.js. */
+.sp4-panel { font-size: 1.05em; font-weight: bold; }
+/* two classes: overrides the theme's .menu rule */
+.menu.sp4-menu { background: #eef0f4; color: #1f232b; border: 1px solid #cfd4dc; border-radius: 8px; }
+.menu.sp4-menu .sp4-root { color: #1f232b; }
+.sp4-root { padding: 4px 10px; min-width: 470px; }
+.sp4-header { font-size: 1.25em; font-weight: bold; padding: 4px 0 8px 0; }
+.sp4-row { spacing: 8px; height: 24px; }
+.menu.sp4-menu .sp4-head { font-size: 0.85em; color: #6b7280; }
+.sp4-title { padding-top: 8px; }
+.sp4-dot { width: 12px; }
+.sp4-name { width: 150px; }
+.sp4-num { width: 52px; text-align: right; }
+.sp4-buttons { width: 88px; spacing: 6px; }
+.sp4-auto { width: 34px; }
+.menu.sp4-menu .sp4-button { width: 24px; height: 22px; color: #7b8391; border: 1px solid #d5d9e0; border-radius: 6px; }
+.menu.sp4-menu .sp4-button:hover { color: #4b5260; background-color: rgba(123,131,145,0.14); }
+.sp4-confirm { border-color: #b06fcb; background-color: rgba(176,111,203,0.30); }
+/* pastel: blue means running, purple means stopped, failed or partial */
+.menu.sp4-menu .sp4-running { color: #6e97df; }
+.menu.sp4-menu .sp4-partial, .menu.sp4-menu .sp4-starting, .menu.sp4-menu .sp4-failed { color: #b06fcb; }
+.menu.sp4-menu .sp4-stopped, .menu.sp4-menu .sp4-unknown { color: #c19ad8; }
+.sp4-error { font-size: 0.9em; padding-top: 6px; }
+.sp4-total { font-weight: bold; border-top: 1px solid #cfd4dc; }
+.sp4-sum { spacing: 8px; height: 19px; }
+.sp4-block { font-weight: bold; padding: 8px 0 2px 0; border-top: 1px solid #cfd4dc; }
+.menu.sp4-menu .sp4-kill { width: 30px; height: 17px; font-size: 0.85em; color: #7b8391; border: 1px solid #d5d9e0; border-radius: 6px; }
+.menu.sp4-menu .sp4-kill:hover { color: #4b5260; background-color: rgba(123,131,145,0.14); }
+.menu.sp4-menu .sp4-kill.sp4-confirm { color: #7d3f97; border-color: #b06fcb; background-color: rgba(176,111,203,0.30); }
+.sp4-cores { spacing: 8px; padding: 2px 0; }
+.sp4-ccell { spacing: 5px; width: 108px; }
+.menu.sp4-menu .sp4-cnum { width: 18px; text-align: right; color: #7b8391; }
+.menu.sp4-menu .sp4-cval { width: 44px; text-align: right; padding: 0 5px; background-color: #d8dce4; border-radius: 4px; }
+.menu.sp4-menu .sp4-cval.sp4-chot { color: #ffffff; background-color: #b06fcb; font-weight: bold; }
+.sp4-avail { font-weight: bold; }
+.menu.sp4-menu .sp4-avail { color: #3f6bc4; }

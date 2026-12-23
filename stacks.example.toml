@@ -1,0 +1,19 @@
+# svcpanel stack registry. Copy to ~/.config/svcpanel/stacks.toml and edit.
+# Supported TOML subset: sections, strings, arrays of strings, comments.
+[compose]
+db  = "~/stacks/db"
+app = "~/stacks/app"
+
+[stack.db]
+title   = "PostgreSQL"
+members = ["compose:db"]
+
+[stack.cache]
+title   = "Redis"
+members = ["container:redis"]
+
+[stack.app]
+title    = "Web app"
+members  = ["compose:app/web", "unit:app-worker", "timer:app-cleanup"]
+requires = ["db", "cache"]
+health   = "http://127.0.0.1:8000/health"

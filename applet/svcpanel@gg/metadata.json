@@ -1,0 +1,7 @@
+{
+  "uuid": "svcpanel@gg",
+  "name": "Steerward",
+  "description": "Service stacks: memory, CPU, start and stop (svcctl)",
+  "version": "0.1",
+  "max-instances": 1
+}

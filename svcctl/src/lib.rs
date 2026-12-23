@@ -1,0 +1,15 @@
+pub mod actions;
+pub mod browser;
+pub mod docker;
+pub mod health;
+pub mod json;
+pub mod kill;
+pub mod live;
+pub mod mcp;
+pub mod metrics;
+pub mod ops;
+pub mod programs;
+pub mod registry;
+pub mod status;
+pub mod systemd;
+pub mod top;
