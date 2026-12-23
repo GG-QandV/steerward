@@ -74,7 +74,12 @@ class SvcPanel extends Applet.TextApplet {
         this.errorLabel = label('', 'sp4-error');
         // two blocks: machine memory, and what is running on it
         const software = label('Software and services', 'sp4-block');
-        for (const a of [this.header, this.sumBox, software, this.rowsBox, this.browserBox, this.progBox, this.topBox, this.coresBox, this.errorLabel]) {
+        this.errorLabel.clutter_text.line_wrap = true; // config errors can be long
+        const gear = this._button('emblem-system-symbolic', 'Configure stacks', () => this._openConfig());
+        gear.add_style_class_name('sp4-gear');
+        this.header.x_expand = true;
+        const top = this._line([this.header, new St.Bin({ child: gear })], 'sp4-top') /* Bin: not stretched */;
+        for (const a of [top, this.sumBox, software, this.rowsBox, this.browserBox, this.progBox, this.topBox, this.coresBox, this.errorLabel]) {
             this.root.add_actor(a);
         }
         this.menu.box.add_actor(this.root);
@@ -142,8 +147,11 @@ class SvcPanel extends Applet.TextApplet {
                 try {
                     if (code !== 0) throw new Error(err.trim() || 'code ' + code);
                     this._showStacks(JSON.parse(out).stacks);
+                    if (this.statusError) this.errorLabel.set_text('');
+                    this.statusError = false;
                 } catch (e) {
                     this.errorLabel.set_text('svcctl: ' + e.message);
+                    this.statusError = true;
                 }
             });
         }
@@ -279,10 +287,11 @@ class SvcPanel extends Applet.TextApplet {
     }
 
     _showStacks(stacks) {
-        // buttons are rebuilt only when the set or "stopped/running" changes
-        const key = stacks.map(s => s.id + ':' + (s.state === 'stopped')).join('|');
+        // rows are rebuilt only when the set, a title or "stopped/running" changes
+        const shown = stacks.filter(s => !s.hidden);
+        const key = JSON.stringify(shown.map(s => [s.id, s.title, s.state === 'stopped']));
         if (key !== this.rowsKey) {
-            this._buildRows(stacks);
+            this._buildRows(shown);
             this.rowsKey = key;
         }
         const now = GLib.get_monotonic_time();
@@ -436,6 +445,13 @@ class SvcPanel extends Applet.TextApplet {
                 this._refreshAutostart();
             }
         });
+    }
+
+    // the one config file: stack members, titles, order and which rows are hidden
+    _openConfig() {
+        this.menu.close();
+        const path = GLib.getenv('SVCCTL_REGISTRY') || GLib.get_user_config_dir() + '/svcpanel/stacks.toml';
+        Util.spawn(['xdg-open', path]);
     }
 
     _openLog(id) {

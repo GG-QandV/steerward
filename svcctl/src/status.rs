@@ -33,6 +33,7 @@ impl State {
 pub struct StackStatus {
     pub id: String,
     pub title: String,
+    pub hidden: bool,
     pub state: State,
     /// "ok" | "fail" | "none"
     pub health: &'static str,
@@ -247,6 +248,7 @@ pub fn build(reg: &Registry, host: &Host, own: &[String], check: &dyn Fn(&str) -
             StackStatus {
                 id: s.id.clone(),
                 title: s.title.clone(),
+                hidden: s.hidden,
                 state,
                 health,
                 requires: s.requires.clone(),

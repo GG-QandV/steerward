@@ -18,6 +18,8 @@ pub struct Stack {
     pub members: Vec<Member>,
     pub requires: Vec<String>,
     pub health: Option<String>,
+    /// not drawn in the panel; CLI and MCP still see it
+    pub hidden: bool,
 }
 
 #[derive(Debug, Default)]
@@ -30,6 +32,7 @@ pub struct Registry {
 enum Value {
     Str(String),
     List(Vec<String>),
+    Bool(bool),
 }
 
 /// Cuts off a comment outside quotes.
@@ -56,6 +59,9 @@ fn parse_string(s: &str) -> Option<(String, &str)> {
 
 fn parse_value(s: &str) -> Option<Value> {
     let s = s.trim();
+    if s == "true" || s == "false" {
+        return Some(Value::Bool(s == "true"));
+    }
     if let Some(mut body) = s.strip_prefix('[').and_then(|b| b.strip_suffix(']')) {
         let mut out = Vec::new();
         loop {
@@ -155,6 +161,7 @@ impl Registry {
                     reg.compose.insert(k.into(), v);
                 }
                 (Section::Stack(s), "title", Value::Str(v)) => reg.stacks[*s].title = v,
+                (Section::Stack(s), "hidden", Value::Bool(v)) => reg.stacks[*s].hidden = v,
                 (Section::Stack(s), "health", Value::Str(v)) => reg.stacks[*s].health = Some(v),
                 (Section::Stack(s), "requires", Value::List(v)) => reg.stacks[*s].requires = v,
                 (Section::Stack(s), "members", Value::List(v)) => {

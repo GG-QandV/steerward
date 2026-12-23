@@ -157,6 +157,7 @@ fn stack_json(s: &StackStatus, pct: Option<f64>) -> Json {
     Json::Obj(vec![
         ("id".into(), Json::Str(s.id.clone())),
         ("title".into(), Json::Str(s.title.clone())),
+        ("hidden".into(), Json::Bool(s.hidden)),
         ("state".into(), Json::Str(s.state.as_str().into())),
         ("health".into(), Json::Str(s.health.into())),
         ("cpu_pct".into(), pct.map_or(Json::Null, Json::Num)),

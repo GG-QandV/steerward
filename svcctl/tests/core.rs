@@ -106,3 +106,19 @@ fn unclaimed_running_goes_to_other() {
     let other = all.iter().find(|s| s.id == "other").expect("no 'Other'");
     assert_eq!(other.state, State::Running);
 }
+
+#[test]
+fn hidden_flag_is_read_and_reaches_status() {
+    let text = "[stack.a]\nmembers = [\"unit:a\"]\nhidden = true  # not in the panel\n[stack.b]\nmembers = [\"unit:b\"]";
+    let r = Registry::parse(text).unwrap();
+    assert!(r.stack("a").unwrap().hidden);
+    assert!(!r.stack("b").unwrap().hidden);
+    let all = build(&r, &host("", ""), &[], &|_| true);
+    assert_eq!(all.iter().map(|s| s.hidden).collect::<Vec<_>>(), [true, false]);
+}
+
+#[test]
+fn hidden_must_be_a_bare_boolean() {
+    assert!(parse_err("[stack.a]\nmembers = [\"unit:a\"]\nhidden = \"true\"").starts_with("line 3"));
+    assert!(parse_err("[stack.a]\nmembers = [\"unit:a\"]\nhidden = yes").starts_with("line 3"));
+}

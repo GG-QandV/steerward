@@ -29,6 +29,13 @@ Measured on the author's machine (Cinnamon 6.8, five remove/add cycles):
 
 The command line tool is called `svcctl`; the applet id and the config directory use `svcpanel`.
 
+## Configuration
+
+One file, `~/.config/svcpanel/stacks.toml`; the gear button in the menu opens it. It defines the
+stacks, their members and titles; rows follow the order in the file. `hidden = true` removes a
+stack's row from the menu while its memory stays in the totals and agents still see it.
+Changes apply on the next refresh; a mistake is reported in the menu with its line number.
+
 ## For agents
 
 ```

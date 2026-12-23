@@ -35,3 +35,5 @@
 .menu.sp4-menu .sp4-cval.sp4-chot { color: #ffffff; background-color: #b06fcb; font-weight: bold; }
 .sp4-avail { font-weight: bold; }
 .menu.sp4-menu .sp4-avail { color: #3f6bc4; }
+.sp4-top { spacing: 8px; }
+.menu.sp4-menu .sp4-gear { height: 24px; }
