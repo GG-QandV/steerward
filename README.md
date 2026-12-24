@@ -4,6 +4,8 @@ A compact Cinnamon panel applet and a CLI / MCP server (`svcctl`, Rust, no exter
 watch and control the services on your Linux desktop: systemd user units, Docker containers and
 Compose projects, grouped into stacks.
 
+[License: Apache 2.0](LICENSE)
+
 ![The applet menu and its panel label](docs/screenshot.png)
 
 *Stack names in the screenshot are demo data.*
@@ -16,23 +18,30 @@ Compose projects, grouped into stacks.
 - **Software and services:** per-stack CPU, RAM and swap, start / stop / restart / logs and an
   autostart toggle. Browser processes are summed per browser. Your largest programs get a `kill`
   button.
+- The list folds by clicking its title, scrolls with the wheel or a thin slider, and the corner
+  under it drags to change its height. Both choices are remembered.
 - **Top CPU** consumers and the load of every processor, to spot uneven distribution.
-
-## Footprint
-
-Measured on the author's machine (Cinnamon 6.8, five remove/add cycles):
-
-- Applet instance inside Cinnamon: about 0.2 MB with the menu closed, about 0.4 MB with it open.
-  The cached JavaScript module and stylesheet stay loaded in Cinnamon and are not included.
-- Menu closed: no extra processes. Menu open: two short `svcctl` calls every 3 s
-  (peak about 32 MB for `status`, which runs `docker ps`; about 3 MB for `top`).
+- A gear button opens the config file.
 
 The command line tool is called `svcctl`; the applet id and the config directory use `svcpanel`.
 
-## Software and services list
+## Requirements
 
-Click the title to fold it. The list scrolls with the wheel or the thin slider, and the corner
-under it drags to change its height. Both choices are remembered in the applet settings.
+Linux with systemd and cgroup v2, Cinnamon (tested on 6.8), a recent Rust toolchain
+(tested on 1.97), Docker with Compose (for container stacks).
+
+## Install
+
+```sh
+git clone https://github.com/GG-QandV/steerward && cd steerward
+cargo build --release --manifest-path svcctl/Cargo.toml
+install -Dm755 svcctl/target/release/svcctl ~/.local/bin/svcctl
+install -Dm644 stacks.example.toml ~/.config/svcpanel/stacks.toml   # then edit it
+ln -s "$PWD/applet/svcpanel@gg" ~/.local/share/cinnamon/applets/
+applet/panel.sh add
+```
+
+To start the marked stacks at login, run `svcctl boot` from a user unit or an autostart entry.
 
 ## Configuration
 
@@ -62,23 +71,15 @@ The MCP server exposes `svc_list`, `svc_status`, `svc_start`, `svc_stop`, `svc_r
 - `kill` sends SIGTERM to exact PIDs (SIGKILL only with `--force`) and refuses session processes.
   Unsaved data in a force-killed program is lost.
 
-## Requirements
+## Footprint
 
-Linux with systemd and cgroup v2, Cinnamon (tested on 6.8), a recent Rust toolchain
-(tested on 1.97), Docker with Compose (for container stacks).
+Measured on the author's machine (Cinnamon 6.8, five remove/add cycles, before the foldable list
+was added):
 
-## Install
-
-```sh
-git clone https://github.com/GG-QandV/steerward && cd steerward
-cargo build --release --manifest-path svcctl/Cargo.toml
-install -Dm755 svcctl/target/release/svcctl ~/.local/bin/svcctl
-install -Dm644 stacks.example.toml ~/.config/svcpanel/stacks.toml   # then edit it
-ln -s "$PWD/applet/svcpanel@gg" ~/.local/share/cinnamon/applets/
-applet/panel.sh add
-```
-
-To start the marked stacks at login, run `svcctl boot` from a user unit or an autostart entry.
+- Applet instance inside Cinnamon: about 0.2 MB with the menu closed, about 0.4 MB with it open.
+  The cached JavaScript module and stylesheet stay loaded in Cinnamon and are not included.
+- Menu closed: no extra processes. Menu open: two short `svcctl` calls every 3 s
+  (peak about 32 MB for `status`, which runs `docker ps`; about 3 MB for `top`).
 
 ## Tests
 
@@ -88,3 +89,7 @@ cjs applet/tests/lib_test.js
 ```
 
 The design notes are in [SPEC.md](SPEC.md).
+
+## License
+
+Copyright 2026 GG-QandV. Licensed under the [Apache License, Version 2.0](LICENSE).
