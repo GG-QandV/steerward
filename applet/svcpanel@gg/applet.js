@@ -96,9 +96,10 @@ class SvcPanel extends Applet.TextApplet {
         this.errorLabel.clutter_text.line_wrap = true; // config errors can be long
         const gear = this._button('emblem-system-symbolic', 'Configure stacks', () => this._openConfig());
         gear.add_style_class_name('sp4-gear');
-        this.header.x_expand = true;
-        const top = this._line([this.header, new St.Bin({ child: gear })], 'sp4-top') /* Bin: not stretched */;
-        for (const a of [top, this.sumBox, software, this.headBox, this.scroll, this.gripLine, this.topBox, this.coresBox, this.errorLabel]) {
+        // name line: mark, wordmark, and the settings button on the right (Bin: not stretched)
+        const brand = this._line([new St.Bin({ child: this._logo() }), label('steerward', 'sp4-brand', 110),
+            new St.Widget({ x_expand: true }), new St.Bin({ child: gear })], 'sp4-top');
+        for (const a of [brand, this.header, this.sumBox, software, this.headBox, this.scroll, this.gripLine, this.topBox, this.coresBox, this.errorLabel]) {
             this.root.add_actor(a);
         }
         this.menu.box.add_actor(this.root);
@@ -308,6 +309,37 @@ class SvcPanel extends Applet.TextApplet {
             this.rows[s.id] = row;
             this._paintToggle(s.id);
         }
+    }
+
+    // a small ship's wheel, drawn here so no theme or icon file can change it
+    _logo() {
+        const k = global.ui_scale;
+        const area = new St.DrawingArea({ width: 18 * k, height: 18 * k });
+        area.connect('repaint', () => {
+            const cr = area.get_context();
+            const [w, h] = area.get_surface_size();
+            const x = w / 2, y = h / 2, r = w / 2;
+            const knob = 1.25 * k, reach = r - knob;
+            cr.setSourceRGB(63 / 255, 107 / 255, 196 / 255);
+            cr.setLineWidth(k);
+            // six spokes through the rim, each ending in a round handle
+            for (let i = 0; i < 6; i++) {
+                const a = i * Math.PI / 3 - Math.PI / 2;
+                const ex = x + Math.cos(a) * reach, ey = y + Math.sin(a) * reach;
+                cr.moveTo(x, y);
+                cr.lineTo(ex, ey);
+                cr.stroke();
+                cr.arc(ex, ey, knob, 0, 2 * Math.PI);
+                cr.fill();
+            }
+            cr.setLineWidth(1.5 * k);
+            cr.arc(x, y, r * 0.5, 0, 2 * Math.PI);
+            cr.stroke();
+            cr.arc(x, y, r * 0.17, 0, 2 * Math.PI);
+            cr.fill();
+            cr.$dispose();
+        });
+        return area;
     }
 
     _showList() {

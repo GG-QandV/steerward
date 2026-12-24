@@ -44,3 +44,4 @@
 .menu.sp4-menu .sp4-scroll StScrollBar StButton#vhandle:hover { background-color: #7b8391; }
 .menu.sp4-menu .sp4-grip { color: #9aa1ad; font-size: 0.8em; padding: 0 2px; }
 .menu.sp4-menu .sp4-grip:hover { color: #4b5260; }
+.menu.sp4-menu .sp4-brand { font-size: 1.05em; font-weight: bold; letter-spacing: 1px; color: #5b6472; padding-top: 4px; }
