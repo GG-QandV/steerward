@@ -37,3 +37,10 @@
 .menu.sp4-menu .sp4-avail { color: #3f6bc4; }
 .sp4-top { spacing: 8px; }
 .menu.sp4-menu .sp4-gear { height: 24px; }
+/* thin scroll slider and the resize corner of the list */
+.menu.sp4-menu .sp4-scroll StScrollBar { width: 6px; min-width: 6px; padding: 0; }
+.menu.sp4-menu .sp4-scroll StScrollBar StBin#trough { background-color: transparent; border-width: 0; margin: 0; padding: 0; }
+.menu.sp4-menu .sp4-scroll StScrollBar StButton#vhandle { background-color: #b9c0cc; border-width: 0; border-radius: 3px; margin: 0; }
+.menu.sp4-menu .sp4-scroll StScrollBar StButton#vhandle:hover { background-color: #7b8391; }
+.menu.sp4-menu .sp4-grip { color: #9aa1ad; font-size: 0.8em; padding: 0 2px; }
+.menu.sp4-menu .sp4-grip:hover { color: #4b5260; }

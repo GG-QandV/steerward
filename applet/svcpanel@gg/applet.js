@@ -7,11 +7,15 @@ const GLib = imports.gi.GLib;
 const St = imports.gi.St;
 const Mainloop = imports.mainloop;
 const Util = imports.misc.util;
+const Clutter = imports.gi.Clutter;
+const Main = imports.ui.main;
+const Settings = imports.ui.settings;
 const Lib = imports.ui.appletManager.applets['svcpanel@gg'].figures;
 
 const TICK_S = 3;
 const SVCCTL = GLib.get_home_dir() + '/.local/bin/svcctl';
 const CONFIRM_MS = 3000;
+const LIST_MIN = 72; // three rows
 
 function readFile(path) {
     const [ok, bytes] = GLib.file_get_contents(path);
@@ -72,17 +76,33 @@ class SvcPanel extends Applet.TextApplet {
         this.topBox = new St.BoxLayout({ vertical: true });
         this.coresBox = new St.BoxLayout({ vertical: true });
         this.errorLabel = label('', 'sp4-error');
-        // two blocks: machine memory, and what is running on it
-        const software = label('Software and services', 'sp4-block');
+        // two blocks: machine memory, and what is running on it; the second one folds
+        this.settings = new Settings.AppletSettings(this, metadata.uuid, instanceId);
+        this.settings.bind('list-open', 'listOpen');
+        this.settings.bind('list-height', 'listHeight');
+        this.foldLabel = label('', 'sp4-cell');
+        const software = new St.Button({ style_class: 'sp4-block', reactive: true, x_align: St.Align.START, child: this.foldLabel });
+        software.connect('clicked', () => {
+            this.listOpen = !this.listOpen;
+            this._showList();
+        });
+        this.headBox = new St.BoxLayout({ vertical: true });
+        const list = new St.BoxLayout({ vertical: true });
+        for (const a of [this.rowsBox, this.browserBox, this.progBox]) list.add_actor(a);
+        this.scroll = new St.ScrollView({ style_class: 'sp4-scroll' });
+        this.scroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
+        this.scroll.add_actor(list);
+        this.gripLine = this._resizeGrip();
         this.errorLabel.clutter_text.line_wrap = true; // config errors can be long
         const gear = this._button('emblem-system-symbolic', 'Configure stacks', () => this._openConfig());
         gear.add_style_class_name('sp4-gear');
         this.header.x_expand = true;
         const top = this._line([this.header, new St.Bin({ child: gear })], 'sp4-top') /* Bin: not stretched */;
-        for (const a of [top, this.sumBox, software, this.rowsBox, this.browserBox, this.progBox, this.topBox, this.coresBox, this.errorLabel]) {
+        for (const a of [top, this.sumBox, software, this.headBox, this.scroll, this.gripLine, this.topBox, this.coresBox, this.errorLabel]) {
             this.root.add_actor(a);
         }
         this.menu.box.add_actor(this.root);
+        this._showList();
 
         this.cores = Math.max(1, (readFile('/proc/stat').match(/^cpu\d+/gm) || []).length);
         this.prevCpu = null;
@@ -130,7 +150,10 @@ class SvcPanel extends Applet.TextApplet {
     }
 
     _onOpen(open) {
-        if (!open) return;
+        if (!open) {
+            this._endDrag(this.grip);
+            return;
+        }
         this.usec = {};
         this.header.set_text(Lib.headerText(this.cpu, this.mem));
         this._showCores();
@@ -249,7 +272,8 @@ class SvcPanel extends Applet.TextApplet {
         for (const id in this.rows) this._disarm(this.rows[id]);
         this.rowsBox.destroy_all_children();
         this.rows = {};
-        this.rowsBox.add_actor(this._line([
+        this.headBox.destroy_all_children(); // column titles stay above the scrolled rows
+        this.headBox.add_actor(this._line([
             label('', 'sp4-dot'), label('Stack', 'sp4-name'), label('CPU', 'sp4-num'),
             label('RAM', 'sp4-num'), label('SW', 'sp4-num'), label('', 'sp4-buttons'), label('Auto', 'sp4-auto'),
         ], 'sp4-row sp4-head'));
@@ -284,6 +308,59 @@ class SvcPanel extends Applet.TextApplet {
             this.rows[s.id] = row;
             this._paintToggle(s.id);
         }
+    }
+
+    _showList() {
+        const open = !!this.listOpen;
+        this.foldLabel.set_text((open ? '▾' : '▸') + ' Software and services');
+        for (const a of [this.headBox, this.scroll, this.gripLine]) a.visible = open;
+        this.scroll.set_style('max-height: ' + Math.max(LIST_MIN, this.listHeight) + 'px;');
+    }
+
+    // corner under the list: drag to change its height; grabbed the way Cinnamon resizes its menu
+    _resizeGrip() {
+        const grip = new St.Bin({ reactive: true, track_hover: true, style_class: 'sp4-grip', child: new St.Label({ text: '◢' }) });
+        const line = new St.BoxLayout();
+        line.add_actor(new St.Widget({ x_expand: true }));
+        line.add_actor(grip);
+        grip.connect('enter-event', () => global.set_cursor(imports.gi.Cinnamon.Cursor.RESIZE_BOTTOM_RIGHT));
+        grip.connect('leave-event', () => { if (!this.drag) global.unset_cursor(); });
+        grip.connect('button-press-event', (actor, event) => {
+            if (event.get_button() !== Clutter.BUTTON_PRIMARY || this.drag) return false;
+            const scale = global.ui_scale;
+            const start = this.scroll.height / scale;
+            // the menu may grow only down to the bottom of the screen
+            const monitor = Main.layoutManager.findMonitorForActor(this.menu.actor);
+            const [, menuY] = this.menu.actor.get_transformed_position();
+            const free = (monitor.y + monitor.height - menuY - this.menu.actor.height) / scale;
+            this.drag = { y: event.get_coords()[1], start: start, max: Math.max(LIST_MIN, start + free), device: event.get_device() };
+            this.drag.device.grab(grip);
+            this.drag.id = grip.connect('event', (a, e) => {
+                if (e.type() === Clutter.EventType.MOTION) {
+                    const height = this.drag.start + (e.get_coords()[1] - this.drag.y) / scale;
+                    this.drag.height = Math.round(Math.max(LIST_MIN, Math.min(this.drag.max, height)));
+                    this.scroll.set_style('max-height: ' + this.drag.height + 'px;');
+                    return true;
+                }
+                if (e.type() === Clutter.EventType.BUTTON_RELEASE) {
+                    this._endDrag(grip);
+                    return true;
+                }
+                return false;
+            });
+            return true;
+        });
+        this.grip = grip;
+        return line;
+    }
+
+    _endDrag(grip) {
+        if (!this.drag) return;
+        this.drag.device.ungrab();
+        grip.disconnect(this.drag.id);
+        if (this.drag.height) this.listHeight = this.drag.height;
+        this.drag = null;
+        global.unset_cursor();
     }
 
     _showStacks(stacks) {
@@ -473,6 +550,8 @@ class SvcPanel extends Applet.TextApplet {
 
     on_applet_removed_from_panel() {
         this.removed = true;
+        this._endDrag(this.grip);
+        this.settings.finalize();
         if (this.timer) Mainloop.source_remove(this.timer);
         this.timer = 0;
         for (const id in this.rows) this._disarm(this.rows[id]);

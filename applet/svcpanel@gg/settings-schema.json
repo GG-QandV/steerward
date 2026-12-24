@@ -1,0 +1,4 @@
+{
+  "list-open": { "type": "generic", "default": true },
+  "list-height": { "type": "generic", "default": 290 }
+}

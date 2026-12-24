@@ -29,6 +29,11 @@ Measured on the author's machine (Cinnamon 6.8, five remove/add cycles):
 
 The command line tool is called `svcctl`; the applet id and the config directory use `svcpanel`.
 
+## Software and services list
+
+Click the title to fold it. The list scrolls with the wheel or the thin slider, and the corner
+under it drags to change its height. Both choices are remembered in the applet settings.
+
 ## Configuration
 
 One file, `~/.config/svcpanel/stacks.toml`; the gear button in the menu opens it. It defines the
