@@ -96,10 +96,9 @@ class SvcPanel extends Applet.TextApplet {
         this.errorLabel.clutter_text.line_wrap = true; // config errors can be long
         const gear = this._button('emblem-system-symbolic', 'Configure stacks', () => this._openConfig());
         gear.add_style_class_name('sp4-gear');
-        // name line: mark, wordmark, and the settings button on the right (Bin: not stretched)
-        const brand = this._line([new St.Bin({ child: this._logo() }), label('steerward', 'sp4-brand', 110),
-            new St.Widget({ x_expand: true }), new St.Bin({ child: gear })], 'sp4-top');
-        for (const a of [brand, this.header, this.sumBox, software, this.headBox, this.scroll, this.gripLine, this.topBox, this.coresBox, this.errorLabel]) {
+        this.header.x_expand = true;
+        const top = this._line([this.header, new St.Bin({ child: gear })], 'sp4-top') /* Bin: not stretched */;
+        for (const a of [top, this.sumBox, software, this.headBox, this.scroll, this.gripLine, this.topBox, this.coresBox, this.errorLabel]) {
             this.root.add_actor(a);
         }
         this.menu.box.add_actor(this.root);
@@ -314,7 +313,7 @@ class SvcPanel extends Applet.TextApplet {
     // a small ship's wheel, drawn here so no theme or icon file can change it
     _logo() {
         const k = global.ui_scale;
-        const area = new St.DrawingArea({ width: 18 * k, height: 18 * k });
+        const area = new St.DrawingArea({ width: 16 * k, height: 16 * k });
         area.connect('repaint', () => {
             const cr = area.get_context();
             const [w, h] = area.get_surface_size();
@@ -496,8 +495,12 @@ class SvcPanel extends Applet.TextApplet {
         const line = (name, ram, swap, cls) => this._line([label('', 'sp4-dot'), label(name, 'sp4-name'),
             label('', 'sp4-num'), label(Lib.mbText(ram), 'sp4-num'), label(Lib.swapText(swap), 'sp4-num')], cls);
         this.sumBox.destroy_all_children();
-        this.sumBox.add_actor(this._line([label('', 'sp4-dot'), label('Memory', 'sp4-name'), label('', 'sp4-num'),
-            label('RAM', 'sp4-num'), label('SW', 'sp4-num')], 'sp4-sum sp4-head'));
+        const titles = this._line([label('', 'sp4-dot'), label('Memory', 'sp4-name'), label('', 'sp4-num'),
+            label('RAM', 'sp4-num'), label('SW', 'sp4-num')], 'sp4-sum sp4-head');
+        // mark and wordmark sit in the free space of this line, so they add no height
+        for (const a of [new St.Widget({ x_expand: true }), new St.Bin({ child: this._logo() }),
+            label('steerward', 'sp4-brand', 68)]) titles.add_actor(a);
+        this.sumBox.add_actor(titles);
         for (const p of parts) this.sumBox.add_actor(line(p[0], p[1], p[2], 'sp4-sum'));
         // available memory (MemAvailable) in blue, after the used figures
         const total = line('Total / available', this.mem.used, this.mem.swap, 'sp4-sum sp4-total');
